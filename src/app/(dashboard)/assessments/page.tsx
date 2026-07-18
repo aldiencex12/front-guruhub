@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BarChart3, Plus, Pencil, Trash2, Eye } from "lucide-react";
+import { BarChart3, Plus, Pencil, Trash2, Eye, AlertTriangle } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -74,31 +74,46 @@ function ScoresDialogContent({ assessment, onClose }: { assessment: Assessment; 
 
   const isLoading = isMembersLoading || isDetailLoading;
 
+  const hasBelowKkm = Object.values(scores).some(
+    item => item.score !== "" && Number(item.score) < 75
+  );
+
   return (
     <div className="space-y-3">
       {isLoading ? (
         <div className="flex justify-center py-8"><div className="h-6 w-6 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" /></div>
       ) : (
-        <div className="rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
-          <div className="bg-gray-50 dark:bg-gray-800 px-4 py-2 grid grid-cols-4 text-xs font-semibold text-gray-500 uppercase">
-            <span className="col-span-2">Nama Siswa</span>
-            <span>Nilai (0–{assessment.maxScore})</span>
-            <span>Catatan</span>
-          </div>
-          <div className="divide-y divide-gray-100 dark:divide-gray-800 max-h-72 overflow-y-auto">
-            {members.length === 0 ? (
-              <div className="p-4 text-center text-sm text-gray-500">Tidak ada siswa di kelas ini.</div>
-            ) : (
-              members.map((member, index) => (
-                <div key={member.studentId} className="grid grid-cols-4 items-center gap-2 px-4 py-2 hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors">
-                  <span className="col-span-2 text-sm text-gray-800 dark:text-gray-200">{member.student?.name ?? `Siswa #${member.studentId}`}</span>
-                  <Input
-                    data-score-index={index}
-                    type="number"
-                    min={0}
-                    max={assessment.maxScore}
-                    className="h-8 text-sm"
-                    value={scores[member.studentId]?.score ?? ""}
+        <>
+          {hasBelowKkm && (
+            <div className="bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/30 text-red-700 dark:text-red-400 px-4 py-2.5 rounded-lg text-xs flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-red-500 flex-shrink-0" />
+              <span>Perhatian: Terdapat siswa dengan nilai di bawah KKM (75).</span>
+            </div>
+          )}
+          <div className="rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+            <div className="bg-gray-50 dark:bg-gray-800 px-4 py-2 grid grid-cols-4 text-xs font-semibold text-gray-500 uppercase">
+              <span className="col-span-2">Nama Siswa</span>
+              <span>Nilai (0–{assessment.maxScore})</span>
+              <span>Catatan</span>
+            </div>
+            <div className="divide-y divide-gray-100 dark:divide-gray-800 max-h-72 overflow-y-auto">
+              {members.length === 0 ? (
+                <div className="p-4 text-center text-sm text-gray-500">Tidak ada siswa di kelas ini.</div>
+              ) : (
+                members.map((member, index) => (
+                  <div key={member.studentId} className="grid grid-cols-4 items-center gap-2 px-4 py-2 hover:bg-gray-50/50 dark:hover:bg-gray-800/50 transition-colors">
+                    <span className="col-span-2 text-sm text-gray-800 dark:text-gray-200">{member.student?.name ?? `Siswa #${member.studentId}`}</span>
+                    <Input
+                      data-score-index={index}
+                      type="number"
+                      min={0}
+                      max={assessment.maxScore}
+                      className={`h-8 text-sm ${
+                        scores[member.studentId]?.score !== "" && Number(scores[member.studentId]?.score) < 75
+                          ? "border-red-300 focus-visible:ring-red-500 dark:border-red-900/50 bg-red-50/30 dark:bg-red-950/10"
+                          : ""
+                      }`}
+                      value={scores[member.studentId]?.score ?? ""}
                     onChange={e => setScores(prev => ({
                       ...prev,
                       [member.studentId]: {
@@ -159,6 +174,7 @@ function ScoresDialogContent({ assessment, onClose }: { assessment: Assessment; 
             )}
           </div>
         </div>
+        </>
       )}
       <div className="flex justify-end gap-3">
         <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
@@ -290,7 +306,21 @@ export default function AssessmentsPage() {
     { id: "mapel", header: "Mata Pelajaran", cell: ({ row }) => row.original.subject?.name ?? subjects.find(s => s.id === row.original.subjectId)?.name ?? "—" },
     { id: "kelas", header: "Kelas", cell: ({ row }) => <Badge variant="secondary">{row.original.class?.name ?? classes.find(c => c.id === row.original.classId)?.name ?? "—"}</Badge> },
     { accessorKey: "assessmentDate", header: "Tanggal", cell: ({ getValue }) => formatDate(getValue() as string) },
-    { accessorKey: "maxScore", header: "Maks Skor", cell: ({ getValue }) => <span className="font-mono">{getValue() as number}</span> },
+    { 
+      accessorKey: "maxScore", 
+      header: "Maks Skor", 
+      cell: ({ row }) => (
+        <div className="flex items-center gap-2">
+          <span className="font-mono">{row.original.maxScore}</span>
+          {row.original.scores?.some(s => s.score !== null && s.score !== undefined && s.score < 75) && (
+            <Badge variant="danger" className="flex items-center gap-1 text-[10px] py-0.5 px-1.5 font-bold animate-pulse">
+              <AlertTriangle className="h-3 w-3" />
+              Nilai &lt; KKM (75)
+            </Badge>
+          )}
+        </div>
+      )
+    },
     { id: "actions", header: "Aksi", cell: ({ row }) => (
       <div className="flex items-center gap-1">
         <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => openScores(row.original)}><Eye className="h-3.5 w-3.5 mr-1" /> Nilai</Button>

@@ -55,7 +55,12 @@ export default function LoginPage() {
       toast.success("Login berhasil! Selamat datang kembali.");
       router.push("/dashboard");
     } catch (err: any) {
-      toast.error(err.message || "Gagal masuk. Email atau password salah.");
+      const message = err.message ?? '';
+      if (message.includes('Failed to fetch')) {
+        toast.error('Tidak dapat terhubung ke server. Periksa koneksi jaringan.');
+      } else {
+        toast.error(message || 'Gagal masuk. Email atau password salah.');
+      }
     }
   };
 
