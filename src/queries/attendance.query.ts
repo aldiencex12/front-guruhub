@@ -72,3 +72,21 @@ export function useUpdateAttendance() {
     },
   });
 }
+
+export function useDeleteAttendance() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => attendanceService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["attendances"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-pending-tasks"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-activities"] });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-attendance"] });
+      toast.success("Sesi absensi berhasil dihapus");
+    },
+    onError: (error: any) => {
+      toast.error(error.message || "Gagal menghapus absensi");
+    },
+  });
+}
+

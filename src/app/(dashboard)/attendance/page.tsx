@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ClipboardCheck, Plus, Eye, Users, Printer, Calendar, FileText } from "lucide-react";
+import { ClipboardCheck, Plus, Eye, Trash2, Users, Printer, Calendar, FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/tables/DataTable";
@@ -10,14 +10,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Dialog } from "@/components/ui/dialog";
+import { Dialog, ConfirmDialog } from "@/components/ui/dialog";
 import { PrintHeader } from "@/components/PrintHeader";
-import { useAttendances, useCreateAttendance, useAttendance, useAttendanceRecap } from "@/queries/attendance.query";
+import { useAttendances, useCreateAttendance, useAttendance, useAttendanceRecap, useDeleteAttendance } from "@/queries/attendance.query";
 import { useSchedules } from "@/queries/schedules.query";
 import { useClassMembers } from "@/queries/class-members.query";
 import { useClasses } from "@/queries/classes.query";
 import { useSubjects } from "@/queries/subjects.query";
 import { useTeachers } from "@/queries/teachers.query";
+import { useAuthStore } from "@/store/auth.store";
 import type { Attendance, AttendanceStatus, ClassMember } from "@/types";
 import { getAttendanceColor, getAttendanceLabel, formatDate, formatTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -26,6 +27,10 @@ import { attendanceService } from "@/services/attendance";
 const STATUS_LIST: AttendanceStatus[] = ["PRESENT", "SICK", "PERMISSION", "ABSENT"];
 
 export default function AttendancePage() {
+  const { currentUser } = useAuthStore();
+  const canEdit = ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher"].includes(currentUser?.role || "");
+  const canDelete = ["SuperAdmin", "SchoolAdmin", "Principal"].includes(currentUser?.role || "");
+
   const [activeTab, setActiveTab] = useState<"sessions" | "daily" | "monthly">("sessions");
 
   // Global lookups
@@ -36,11 +41,21 @@ export default function AttendancePage() {
   const { data: teachers = [] } = useTeachers();
 
   const createAttendance = useCreateAttendance();
+  const deleteAttendance = useDeleteAttendance();
 
   const [formDialog, setFormDialog] = useState(false);
   const [viewDialog, setViewDialog] = useState<Attendance | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<Attendance | null>(null);
 
   const { data: attendanceDetail, isLoading: isDetailLoading } = useAttendance(viewDialog?.id ?? 0);
+
+  const handleDelete = async () => {
+    if (!deleteDialog) return;
+    try {
+      await deleteAttendance.mutateAsync(deleteDialog.id);
+      setDeleteDialog(null);
+    } catch {}
+  };
 
   // Form state
   const [scheduleId, setScheduleId] = useState<string>("");
@@ -225,9 +240,21 @@ export default function AttendancePage() {
       return teacher?.name ?? "—";
     }},
     { id: "actions", header: "Aksi", cell: ({ row }) => (
-      <Button variant="ghost" size="sm" className="h-7" onClick={() => setViewDialog(row.original)}>
-        <Eye className="h-3.5 w-3.5 mr-1" /> Lihat
-      </Button>
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="sm" className="h-7" onClick={() => setViewDialog(row.original)}>
+          <Eye className="h-3.5 w-3.5 mr-1" /> Lihat
+        </Button>
+        {canDelete && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50"
+            onClick={() => setDeleteDialog(row.original)}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </Button>
+        )}
+      </div>
     )},
   ];
 
@@ -629,7 +656,7 @@ export default function AttendancePage() {
                       <div key={d.id} className="flex items-center justify-between px-4 py-2.5">
                         <span className="text-sm text-gray-700 dark:text-gray-300">{d.studentName ?? d.student?.name ?? `Siswa #${d.studentId}`}</span>
                         <div className="flex items-center gap-2">
-                          <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium border", getAttendanceColor(d.status))}>{getAttendanceLabel(d.status)}</span>
+                           <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium border", getAttendanceColor(d.status))}>{getAttendanceLabel(d.status)}</span>
                           {d.notes && <span className="text-xs text-gray-400">{d.notes}</span>}
                         </div>
                       </div>
@@ -641,6 +668,16 @@ export default function AttendancePage() {
           </div>
         </Dialog>
       )}
+
+      {/* CONFIRM DELETE DIALOG */}
+      <ConfirmDialog
+        open={!!deleteDialog}
+        onClose={() => setDeleteDialog(null)}
+        onConfirm={handleDelete}
+        title="Hapus Sesi Absensi"
+        description="Apakah Anda yakin ingin menghapus sesi absensi ini? Tindakan ini tidak dapat dibatalkan."
+        loading={deleteAttendance.isPending}
+      />
     </div>
   );
 }
