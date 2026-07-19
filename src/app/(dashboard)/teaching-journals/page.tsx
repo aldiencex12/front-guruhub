@@ -203,7 +203,9 @@ export default function TeachingJournalsPage() {
     { id: "jadwal", header: "Jadwal", cell: ({ row }) => (
       <div>
         <p className="font-medium text-sm">{row.original.schedule?.subject?.name ?? "—"}</p>
-        <p className="text-xs text-gray-400">{row.original.schedule?.class?.name} • {row.original.schedule?.dayOfWeek}</p>
+        <p className="text-xs text-gray-400">
+          {row.original.schedule?.class?.name} • {row.original.schedule?.dayOfWeek} ({row.original.schedule?.startTime ? formatTime(row.original.schedule.startTime) : "—"} - {row.original.schedule?.endTime ? formatTime(row.original.schedule.endTime) : "—"})
+        </p>
       </div>
     )},
     { accessorKey: "topic", header: "Topik", cell: ({ getValue }) => <span className="max-w-xs truncate block">{getValue() as string}</span> },
