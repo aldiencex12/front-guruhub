@@ -21,7 +21,7 @@ import { useSchedules } from "@/queries/schedules.query";
 import { useClasses } from "@/queries/classes.query";
 import { useSubjects } from "@/queries/subjects.query";
 import type { TeachingJournal } from "@/types";
-import { formatDate } from "@/lib/utils";
+import { formatDate, formatTime } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
 const schema = z.object({
@@ -460,7 +460,7 @@ export default function TeachingJournalsPage() {
                   const sub = subjects.find(su => su.id === s.subjectId);
                   return (
                     <option key={s.id} value={s.id}>
-                      {cls?.name ?? "—"} — {sub?.name ?? "—"} ({s.dayOfWeek})
+                      {cls?.name ?? "—"} — {sub?.name ?? "—"} ({s.dayOfWeek} {formatTime(s.startTime)} - {formatTime(s.endTime)})
                     </option>
                   );
                 })}
