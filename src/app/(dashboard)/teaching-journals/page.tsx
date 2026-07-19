@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { BookMarked, Plus, Pencil, Trash2, Printer, Calendar, FileText } from "lucide-react";
+import { BookMarked, Plus, Pencil, Trash2, Printer, Calendar, FileText, Eye } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -57,6 +57,15 @@ export default function TeachingJournalsPage() {
   const [recapClassId, setRecapClassId] = useState<string>("");
   const [recapDate, setRecapDate] = useState<string>(new Date().toISOString().split("T")[0]);
   const [recapMonth, setRecapMonth] = useState<string>(new Date().toISOString().slice(0, 7));
+
+  // Detail Modal
+  const [detailOpen, setDetailOpen] = useState(false);
+  const [detailJournal, setDetailJournal] = useState<TeachingJournal | null>(null);
+
+  const openDetail = (j: TeachingJournal) => {
+    setDetailJournal(j);
+    setDetailOpen(true);
+  };
 
   const isMutating = createJournal.isPending || updateJournal.isPending || deleteJournal.isPending;
 
@@ -189,8 +198,9 @@ export default function TeachingJournalsPage() {
     { accessorKey: "teachingMethod", header: "Metode" },
     { id: "actions", header: "Aksi", cell: ({ row }) => (
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(row.original)}><Pencil className="h-3.5 w-3.5" /></Button>
-        <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => setDeleteDialog(row.original)}><Trash2 className="h-3.5 w-3.5" /></Button>
+        <Button variant="ghost" size="icon" className="h-7 w-7 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50" onClick={() => openDetail(row.original)} title="Detail"><Eye className="h-3.5 w-3.5" /></Button>
+        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEdit(row.original)} title="Edit"><Pencil className="h-3.5 w-3.5" /></Button>
+        <Button variant="ghost" size="icon" className="h-7 w-7 text-red-500 hover:text-red-700 hover:bg-red-50" onClick={() => setDeleteDialog(row.original)} title="Hapus"><Trash2 className="h-3.5 w-3.5" /></Button>
       </div>
     )},
   ];
@@ -468,6 +478,53 @@ export default function TeachingJournalsPage() {
       </Dialog>
 
       <ConfirmDialog open={!!deleteDialog} onClose={() => setDeleteDialog(null)} onConfirm={handleDelete} title="Hapus Jurnal" description={`Hapus jurnal "${deleteDialog?.topic}"?`} loading={isMutating} />
+
+      {/* DIALOG DETAIL */}
+      <Dialog open={detailOpen} onClose={() => setDetailOpen(false)} title="Detail Jurnal Mengajar" size="lg">
+        {detailJournal && (
+          <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-2 gap-4 pb-3 border-b border-gray-100 dark:border-gray-800">
+              <div>
+                <span className="font-bold text-gray-400 block text-[9px] uppercase">Tanggal</span>
+                <span className="text-gray-900 dark:text-white font-medium">{formatDate(detailJournal.journalDate)}</span>
+              </div>
+              <div>
+                <span className="font-bold text-gray-400 block text-[9px] uppercase">Jadwal</span>
+                <span className="text-gray-900 dark:text-white font-medium">
+                  {detailJournal.schedule?.class?.name || "—"} • {detailJournal.schedule?.subject?.name || "—"}
+                </span>
+              </div>
+            </div>
+            <div>
+              <span className="font-bold text-gray-400 block text-[9px] uppercase">Topik / Materi</span>
+              <span className="text-gray-950 dark:text-white font-bold text-sm block mt-0.5">{detailJournal.topic}</span>
+            </div>
+            <div>
+              <span className="font-bold text-gray-400 block text-[9px] uppercase">Tujuan Pembelajaran</span>
+              <p className="text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap leading-relaxed">{detailJournal.learningObjectives}</p>
+            </div>
+            <div>
+              <span className="font-bold text-gray-400 block text-[9px] uppercase">Metode Pembelajaran</span>
+              <span className="text-gray-700 dark:text-gray-300 mt-1 block">{detailJournal.teachingMethod}</span>
+            </div>
+            {detailJournal.reflection && (
+              <div>
+                <span className="font-bold text-gray-400 block text-[9px] uppercase">Refleksi</span>
+                <p className="text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap leading-relaxed">{detailJournal.reflection}</p>
+              </div>
+            )}
+            {detailJournal.notes && (
+              <div>
+                <span className="font-bold text-gray-400 block text-[9px] uppercase">Catatan</span>
+                <p className="text-gray-700 dark:text-gray-300 mt-1 whitespace-pre-wrap leading-relaxed">{detailJournal.notes}</p>
+              </div>
+            )}
+            <div className="flex justify-end pt-3 border-t border-gray-100 dark:border-gray-800">
+              <Button type="button" onClick={() => setDetailOpen(false)}>Tutup</Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
     </div>
   );
 }
