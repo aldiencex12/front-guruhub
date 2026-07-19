@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { BookMarked, Plus, Pencil, Trash2, Printer, Calendar, FileText, Eye } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -61,6 +61,18 @@ export default function TeachingJournalsPage() {
   // Detail Modal
   const [detailOpen, setDetailOpen] = useState(false);
   const [detailJournal, setDetailJournal] = useState<TeachingJournal | null>(null);
+
+  // Main list filter
+  const [filterClassId, setFilterClassId] = useState<string>("ALL");
+
+  const filteredJournals = useMemo(() => {
+    return journals.filter((j) => {
+      if (filterClassId !== "ALL" && String(j.schedule?.classId) !== filterClassId) {
+        return false;
+      }
+      return true;
+    });
+  }, [journals, filterClassId]);
 
   const openDetail = (j: TeachingJournal) => {
     setDetailJournal(j);
@@ -277,15 +289,30 @@ export default function TeachingJournalsPage() {
 
       {/* TAB CONTENT 1: JOURNALS LIST */}
       {activeTab === "journals" && (
-        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6 no-print">
-          {isFetching ? (
-            <div className="flex flex-col items-center justify-center py-12 gap-3">
-              <div className="h-8 w-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-              <p className="text-sm text-gray-500">Memuat data jurnal...</p>
+        <div className="space-y-4 no-print">
+          {/* Class Filter */}
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-4 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="space-y-1.5">
+              <Label>Filter Kelas</Label>
+              <Select value={filterClassId} onChange={e => setFilterClassId(e.target.value)}>
+                <option value="ALL">Semua Kelas</option>
+                {classes.map(c => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </Select>
             </div>
-          ) : (
-            <DataTable columns={columns} data={journals} searchKey="topic" searchPlaceholder="Cari topik jurnal..." emptyMessage="Belum ada jurnal." />
-          )}
+          </div>
+
+          <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
+            {isFetching ? (
+              <div className="flex flex-col items-center justify-center py-12 gap-3">
+                <div className="h-8 w-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+                <p className="text-sm text-gray-500">Memuat data jurnal...</p>
+              </div>
+            ) : (
+              <DataTable columns={columns} data={filteredJournals} searchKey="topic" searchPlaceholder="Cari topik jurnal..." emptyMessage="Belum ada jurnal." />
+            )}
+          </div>
         </div>
       )}
 
