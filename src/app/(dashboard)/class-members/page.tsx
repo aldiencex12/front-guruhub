@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { UserCheck, Plus, Trash2, Users } from "lucide-react";
+import { useState, useEffect, useMemo } from "react";
+import { UserCheck, Plus, Trash2, Users, Search, Check } from "lucide-react";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/tables/DataTable";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Dialog, ConfirmDialog } from "@/components/ui/dialog";
 import { useClasses } from "@/queries/classes.query";
@@ -30,7 +31,7 @@ export default function ClassMembersPage() {
   const { data: members = [], isLoading: isMembersLoading } = useClassMembers({
     classId: selectedClassId,
   });
-  const { data: students = [] } = useStudents({ status: "Aktif" });
+  const { data: students = [] } = useStudents({ status: "Aktif", limit: 9999 });
   const { data: teachers = [] } = useTeachers();
   const { data: academicYears = [] } = useAcademicYears();
 
@@ -39,12 +40,23 @@ export default function ClassMembersPage() {
 
   const [addDialog, setAddDialog] = useState(false);
   const [removeDialog, setRemoveDialog] = useState<ClassMember | null>(null);
+  const [studentSearch, setStudentSearch] = useState("");
   const [selectedStudentId, setSelectedStudentId] = useState<string>("");
 
   const isMutating = addMember.isPending || removeMember.isPending;
 
-  const memberStudentIds = new Set(members.map((m) => m.studentId));
-  const availableStudents = students.filter((s) => !memberStudentIds.has(s.id));
+  const memberStudentIds = useMemo(() => new Set(members.map((m) => m.studentId)), [members]);
+  const availableStudents = useMemo(() => {
+    return students.filter((s) => !memberStudentIds.has(s.id));
+  }, [students, memberStudentIds]);
+
+  const filteredStudents = useMemo(() => {
+    const query = studentSearch.toLowerCase();
+    return availableStudents.filter(
+      (s) => s.name.toLowerCase().includes(query) || s.nisn?.toLowerCase().includes(query)
+    );
+  }, [availableStudents, studentSearch]);
+
   const selectedClass = classes.find((c) => c.id === selectedClassId);
 
   const handleAdd = async () => {
@@ -56,6 +68,7 @@ export default function ClassMembersPage() {
       });
       setAddDialog(false);
       setSelectedStudentId("");
+      setStudentSearch("");
     } catch {}
   };
 
@@ -103,7 +116,6 @@ export default function ClassMembersPage() {
         </div>
       </div>
 
-      {/* Class Selector */}
       <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 p-6">
         <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-end">
           <div className="space-y-1.5 flex-1 max-w-xs">
@@ -132,7 +144,6 @@ export default function ClassMembersPage() {
         </div>
       </div>
 
-      {/* Class info card */}
       {selectedClass && (
         <div className="bg-indigo-50 dark:bg-indigo-950/30 rounded-xl border border-indigo-100 dark:border-indigo-900 p-4 flex items-center gap-4">
           <div className="h-10 w-10 rounded-lg bg-indigo-600 flex items-center justify-center">
@@ -164,21 +175,33 @@ export default function ClassMembersPage() {
         )}
       </div>
 
-      {/* Add dialog */}
       <Dialog open={addDialog} onClose={() => setAddDialog(false)} title="Tambah Siswa ke Kelas" description={`Pilih siswa untuk ditambahkan ke kelas ${selectedClass?.name}`}>
         <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>Pilih Siswa</Label>
-            <Select value={selectedStudentId} onChange={(e) => setSelectedStudentId(e.target.value)}>
-              <option value="">— Pilih Siswa —</option>
-              {availableStudents.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.nisn})
-                </option>
-              ))}
-            </Select>
+          <div className="relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <Input placeholder="Cari nama atau NISN..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="pl-9" />
           </div>
-          <div className="flex justify-end gap-3">
+          <div className="max-h-64 overflow-y-auto border rounded-md divide-y">
+            {filteredStudents.length === 0 ? (
+              <p className="p-4 text-center text-sm text-gray-500">Siswa tidak ditemukan.</p>
+            ) : (
+              filteredStudents.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSelectedStudentId(String(s.id))}
+                  className={`w-full flex items-center justify-between p-3 text-sm hover:bg-gray-50 transition-colors ${selectedStudentId === String(s.id) ? "bg-indigo-50 hover:bg-indigo-50" : ""}`}
+                >
+                  <div className="text-left">
+                    <p className="font-medium">{s.name}</p>
+                    <p className="text-xs text-gray-400">NISN: {s.nisn}</p>
+                  </div>
+                  {selectedStudentId === String(s.id) && <Check className="h-4 w-4 text-indigo-600" />}
+                </button>
+              ))
+            )}
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
             <Button variant="outline" onClick={() => setAddDialog(false)}>Batal</Button>
             <Button onClick={handleAdd} loading={isMutating} disabled={!selectedStudentId}>Tambahkan</Button>
           </div>
