@@ -10,7 +10,10 @@ export type Role =
   | "Principal"
   | "Teacher"
   | "HomeroomTeacher"
-  | "Student";
+  | "BKTeacher"
+  | "Counselor"
+  | "Student"
+  | "Polsis";
 
 export type Gender = "L" | "P";
 

@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, GraduationCap, BookOpen, School,
   UserCheck, Calendar, ClipboardCheck, BookMarked, BarChart3,
   Award, FileText, Upload, ChevronDown, ChevronRight,
-  GraduationCap as Logo, X, ShieldCheck, TrendingUp,
+  GraduationCap as Logo, X, ShieldCheck, TrendingUp, ShieldAlert,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUIStore } from "@/store/ui.store";
@@ -27,7 +27,7 @@ const menuItems: MenuItem[] = [
     label: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
-    roles: ["SuperAdmin", "SchoolAdmin", "Principal"],
+    roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher", "BKTeacher", "Counselor"],
   },
   {
     label: "Data Master",
@@ -44,13 +44,19 @@ const menuItems: MenuItem[] = [
   {
     label: "Akademik",
     icon: School,
-    roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher"],
+    roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher", "BKTeacher", "Counselor"],
     children: [
       { label: "Kelas", href: "/classes", icon: School, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher"] },
       { label: "Anggota Kelas", href: "/class-members", icon: Users, roles: ["SuperAdmin", "SchoolAdmin"] },
       { label: "Kenaikan Kelas", href: "/promotions", icon: TrendingUp, roles: ["SuperAdmin", "SchoolAdmin"] },
+      { label: "Siswa", href: "/students", icon: GraduationCap, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher"] },
+      { label: "Catatan Pelanggaran", href: "/discipline/incidents", icon: ShieldAlert, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "BKTeacher", "Counselor"] },
+      { label: "Master Aturan", href: "/discipline/categories", icon: BookOpen, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "BKTeacher", "Counselor"] },
+      { label: "Sanksi & SP", href: "/discipline/sanctions", icon: ShieldCheck, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "BKTeacher", "Counselor"] },
+      { label: "Analitik Karakter", href: "/discipline/analytics", icon: TrendingUp, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "BKTeacher", "Counselor"] },
+      { label: "Rekap Absensi (BK)", href: "/discipline/attendance-recap", icon: ClipboardCheck, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "BKTeacher", "Counselor"] },
       { label: "Jadwal", href: "/schedules", icon: Calendar, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher"] },
-      { label: "Absensi", href: "/attendance", icon: ClipboardCheck, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher"] },
+      { label: "Absensi", href: "/attendance", icon: ClipboardCheck, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher", "HomeroomTeacher", "BKTeacher"] },
       { label: "Jurnal Mengajar", href: "/teaching-journals", icon: BookMarked, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher"] },
       { label: "Penilaian", href: "/assessments", icon: BarChart3, roles: ["SuperAdmin", "SchoolAdmin", "Principal", "Teacher"] },
     ],

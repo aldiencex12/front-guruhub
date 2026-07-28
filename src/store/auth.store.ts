@@ -61,6 +61,7 @@ export const useAuthStore = create<AuthStore>()(
         currentUser: state.currentUser,
         isAuthenticated: state.isAuthenticated,
         refreshToken: state.refreshToken,
+        accessToken: state.accessToken,
       }),
     }
   )

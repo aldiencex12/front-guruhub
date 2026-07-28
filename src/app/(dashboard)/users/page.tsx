@@ -193,7 +193,9 @@ export default function UsersPage() {
     Principal: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
     Teacher: "bg-emerald-100 text-emerald-800 border-emerald-200",
     HomeroomTeacher: "bg-teal-100 text-teal-800 border-teal-200",
+    BKTeacher: "bg-rose-100 text-rose-800 border-rose-200",
     Student: "bg-orange-100 text-orange-800 border-orange-200",
+    Polsis: "bg-indigo-100 text-indigo-800 border-indigo-200",
   };
 
   return (
@@ -269,7 +271,9 @@ export default function UsersPage() {
             <option value="Principal">Kepala Sekolah</option>
             <option value="Teacher">Guru Mata Pelajaran</option>
             <option value="HomeroomTeacher">Wali Kelas</option>
+            <option value="BKTeacher">Guru BK</option>
             <option value="Student">Siswa</option>
+            <option value="Polsis">Polsis (Polisi Siswa)</option>
           </select>
         </div>
       </div>
@@ -405,13 +409,16 @@ export default function UsersPage() {
                     >
                       <option value="Teacher">Guru Mata Pelajaran</option>
                       <option value="HomeroomTeacher">Wali Kelas</option>
+                      <option value="BKTeacher">Guru BK</option>
                       <option value="Principal">Kepala Sekolah</option>
                       <option value="SchoolAdmin">Admin Sekolah</option>
                       <option value="SuperAdmin">Super Admin</option>
+                      <option value="Student">Siswa</option>
+                      <option value="Polsis">Siswa + POLSIS</option>
                     </Select>
                   </div>
 
-                  {["Teacher", "HomeroomTeacher", "Principal"].includes(formData.role) && (
+                  {["Teacher", "HomeroomTeacher", "BKTeacher", "Principal"].includes(formData.role) && (
                     <div className="space-y-2">
                       <Label>Pilih Guru (Opsional)</Label>
                       <Select
@@ -513,7 +520,9 @@ export default function UsersPage() {
                       <option value="Principal">Kepala Sekolah</option>
                       <option value="Teacher">Guru Mata Pelajaran</option>
                       <option value="HomeroomTeacher">Wali Kelas</option>
+                      <option value="BKTeacher">Guru BK</option>
                       <option value="Student">Siswa</option>
+                      <option value="Polsis">Siswa + POLSIS</option>
                     </select>
                   </div>
                 </>

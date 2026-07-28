@@ -97,7 +97,10 @@ export const ROLE_LABELS: Record<Role, string> = {
   Principal: "Kepala Sekolah",
   Teacher: "Guru",
   HomeroomTeacher: "Wali Kelas",
+  BKTeacher: "Guru BK",
+  Counselor: "Konselor BK",
   Student: "Siswa",
+  Polsis: "Siswa + POLSIS",
 };
 
 export function hasAccess(

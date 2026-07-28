@@ -2,6 +2,7 @@
 
 import { GraduationCap } from "lucide-react";
 import { useAuthStore } from "@/store/auth.store";
+import { useSchoolSettings } from "@/queries/schools.query";
 
 interface PrintHeaderProps {
   title: string;
@@ -11,7 +12,16 @@ interface PrintHeaderProps {
 
 export function PrintHeader({ title, subtitle, metadata }: PrintHeaderProps) {
   const { currentUser } = useAuthStore();
-  const schoolName = currentUser?.schoolName || "SEKOLAH GURUHUB";
+  const { data: school } = useSchoolSettings();
+
+  const foundation = school?.foundationName || "YAYASAN HANG TUAH PENGURUS";
+  const regional = school?.regionalName || "DAERAH SURABAYA";
+  const name = school?.name || currentUser?.schoolName || "SMP HANG TUAH 5 SIDOARJO";
+  const accreditation = school?.accreditation || "Terakreditasi \" A \"";
+  const address = school?.address || "Perum TNI AL Blok B. 16 / 18 TELP. (031) 8060725, Sidoarjo 61721";
+  const email = school?.email || "smpht5sda@gmail.com";
+  const website = school?.website || "www.smphangtuah5sidoarjo.sch.id";
+  const logo = school?.logoUrl || "/logo-hangtuah.png";
 
   return (
     <>
@@ -27,24 +37,24 @@ export function PrintHeader({ title, subtitle, metadata }: PrintHeaderProps) {
         <div className="flex items-center justify-between border-b-[4px] border-black pb-1.5">
           {/* Left Logo (Yayasan Hang Tuah) */}
           <div className="w-24 h-24 shrink-0 flex items-center justify-center">
-            <img src="/logo-hangtuah.png" alt="Logo Yayasan Hang Tuah" className="h-24 w-24 object-contain" />
+            <img src={logo} alt="Logo Sekolah" className="h-24 w-24 object-contain" />
           </div>
 
           {/* School details */}
           <div className="flex-1 text-center px-4 text-black">
-            <h2 className="text-[15px] font-bold tracking-wide uppercase leading-tight">YAYASAN HANG TUAH PENGURUS</h2>
-            <h2 className="text-[15px] font-bold tracking-wide uppercase leading-tight">DAERAH SURABAYA</h2>
+            <h2 className="text-[15px] font-bold tracking-wide uppercase leading-tight">{foundation}</h2>
+            <h2 className="text-[15px] font-bold tracking-wide uppercase leading-tight">{regional}</h2>
             <h1 className="text-2xl font-black uppercase tracking-[0.12em] mt-1 mb-0.5 leading-none">
-              SMP HANG TUAH 5 SIDOARJO
+              {name}
             </h1>
             <p className="text-sm font-semibold tracking-wide leading-tight">
-              Terakreditasi &ldquo; A &rdquo;
+              {accreditation}
             </p>
             <p className="text-xs font-bold mt-1 leading-tight">
-              Perum TNI AL Blok B. 16 / 18 TELP. (031) 8060725, Sidoarjo 61721
+              {address}
             </p>
             <p className="text-[11px] font-bold text-[#003399] mt-0.5 leading-tight">
-              Email : smpht5sda@gmail.com, website : www.smphangtuah5sidoarjo.sch.id
+              Email : {email}, website : {website}
             </p>
           </div>
 

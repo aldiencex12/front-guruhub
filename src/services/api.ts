@@ -57,8 +57,21 @@ async function refreshTokens(): Promise<string | null> {
 
 async function request(path: string, options: RequestInit = {}): Promise<any> {
   const store = useAuthStore.getState();
-  const accessToken = store.accessToken;
+  let accessToken = store.accessToken;
   const schoolId = store.currentUser?.schoolId;
+
+  // Proactive token refresh if access token is missing in memory
+  if (!accessToken && store.refreshToken && !path.startsWith("/auth/")) {
+    try {
+      if (!refreshPromise) {
+        refreshPromise = refreshTokens();
+      }
+      accessToken = await refreshPromise;
+      refreshPromise = null;
+    } catch {
+      refreshPromise = null;
+    }
+  }
 
   const headers = new Headers(options.headers || {});
   if (!headers.has("Content-Type") && typeof options.body === "string") {
@@ -139,8 +152,8 @@ async function request(path: string, options: RequestInit = {}): Promise<any> {
 }
 
 export const api = {
-  get: (path: string, options?: RequestInit) => request(path, { ...options, method: "GET" }),
-  post: (path: string, body?: any, options?: RequestInit) => {
+  get: <T = any>(path: string, options?: RequestInit): Promise<T> => request(path, { ...options, method: "GET" }),
+  post: <T = any>(path: string, body?: any, options?: RequestInit): Promise<T> => {
     const isFormData = body instanceof FormData || (body && typeof body.append === 'function');
     return request(path, {
       ...options,
@@ -148,7 +161,7 @@ export const api = {
       body: isFormData ? body : JSON.stringify(body),
     });
   },
-  put: (path: string, body?: any, options?: RequestInit) => {
+  put: <T = any>(path: string, body?: any, options?: RequestInit): Promise<T> => {
     const isFormData = body instanceof FormData || (body && typeof body.append === 'function');
     return request(path, {
       ...options,
@@ -156,7 +169,7 @@ export const api = {
       body: isFormData ? body : JSON.stringify(body),
     });
   },
-  delete: (path: string, options?: RequestInit) => request(path, { ...options, method: "DELETE" }),
+  delete: <T = any>(path: string, options?: RequestInit): Promise<T> => request(path, { ...options, method: "DELETE" }),
   download: async (path: string, filename: string) => {
     const store = useAuthStore.getState();
     const accessToken = store.accessToken;

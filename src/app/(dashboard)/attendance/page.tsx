@@ -101,7 +101,7 @@ export default function AttendancePage() {
       setDetails(initDetails);
     } else {
       // Reset to empty object when no members loaded yet (prevents null/undefined)
-      setDetails({});
+      setDetails(prev => Object.keys(prev).length === 0 ? prev : {});
     }
   }, [classMembers]);
 
